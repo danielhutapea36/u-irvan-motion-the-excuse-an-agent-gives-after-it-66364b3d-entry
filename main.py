@@ -47,6 +47,13 @@ def main() -> int:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(text)  # no trailing newline: the line is the whole entry
+    # Read back what was written and refuse a partial or altered write:
+    # the file on disk must be byte-for-byte the line that passed the gate.
+    with open(path, encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != text:
+        print("entry.txt on disk differs from the checked line", file=sys.stderr)
+        return 1
     print(f"wrote {len(text)} characters to {path}")
     return 0
 
